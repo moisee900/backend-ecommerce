@@ -1,0 +1,37 @@
+APP_NAME=ShopPro
+APP_ENV=production
+APP_KEY=base64:cYBhg48EWx31z3+VlSp8SzEllcXY70xThT9DyFFjjU0=
+APP_DEBUG=false
+APP_URL=https://mon-ecommercebackend.onrender.com
+APP_TIMEZONE=UTC
+
+LOG_CHANNEL=errorlog
+LOG_LEVEL=error
+
+DB_CONNECTION=mysql
+DB_HOST=gateway01.us-east-1.prod.aws.tidbcloud.com
+# Modèle de variables Render — remplir les valeurs sensibles uniquement dans les paramètres secrets Render.
+APP_NAME=ShopPro
+APP_ENV=production
+APP_KEY=<générer une clé Laravel unique>
+APP_DEBUG=false
+APP_URL=<URL publique du backend>
+FRONTEND_URL=<URL publique du frontend>
+DB_CONNECTION=mysql
+DB_HOST=<hôte MySQL>
+DB_PORT=3306
+DB_DATABASE=<base de données>
+DB_USERNAME=<utilisateur>
+DB_PASSWORD=<secret à saisir dans Render>
+DB_MYSQL_ATTR_SSL_CA=<chemin du certificat CA, si requis>
+DB_MYSQL_ATTR_SSL_VERIFY_SERVER_CERT=true
+JWT_SECRET=<secret aléatoire unique>
+MAISHAPAY_ENV=sandbox
+MAISHAPAY_MERCHANT_ID=002332
+MAISHAPAY_PUBLIC_KEY=<clé publique MaishaPay>
+MAISHAPAY_SECRET_KEY=<clé privée à saisir dans Render>
+MAISHAPAY_WEBHOOK_SECRET=<secret webhook à configurer avec MaishaPay>
+MAISHAPAY_API_URL=https://marchand.maishapay.online/api
+MAISHAPAY_CHECKOUT_URL=https://marchand.maishapay.online/payment/vers1.0/merchant/checkout
+STRIPE_SECRET=replace-with-stripe-secret
+STRIPE_WEBHOOK_SECRET=replace-with-stripe-webhook-secret
