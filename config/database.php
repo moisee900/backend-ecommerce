@@ -4,7 +4,17 @@ use Illuminate\Support\Str;
 
 // Correction 1 : On s'assure que si la variable est définie dans le .env, on l'utilise, 
 // sinon on se rabat de manière sécurisée sur le chemin absolu via base_path()
-$dbSslCaPath = env('DB_MYSQL_ATTR_SSL_CA') ?: null;
+$dbSslCaPath = env('DB_MYSQL_ATTR_SSL_CA', env('MYSQL_ATTR_SSL_CA'));
+$dbSslVerifyServerCertificate = filter_var(
+    env('DB_MYSQL_ATTR_SSL_VERIFY_SERVER_CERT', true),
+    FILTER_VALIDATE_BOOLEAN
+);
+$dbOptions = [PDO::ATTR_EMULATE_PREPARES => true];
+
+if ($dbSslCaPath && is_file($dbSslCaPath) && filesize($dbSslCaPath) > 0) {
+    $dbOptions[PDO::MYSQL_ATTR_SSL_CA] = $dbSslCaPath;
+    $dbOptions[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = $dbSslVerifyServerCertificate;
+}
 
 return [
 
@@ -14,7 +24,7 @@ return [
 
         'sqlite' => [
             'driver' => 'sqlite',
-            'url' => env('DB_URL'),
+            'url' => env('DB_URL', env('DATABASE_URL')),
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
@@ -22,12 +32,12 @@ return [
 
         'mysql' => [
             'driver' => 'mysql',
-            'url' => env('DB_URL'),
+            'url' => env('DB_URL', env('DATABASE_URL')),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
-            'database' => env('DB_DATABASE', 'forge'),
-            'username' => env('DB_USERNAME', 'forge'),
-            'password' => env('DB_PASSWORD', ''),
+            'database' => env('DB_DATABASE', env('DB_NAME', 'forge')),
+            'username' => env('DB_USERNAME', env('DB_USER', 'forge')),
+            'password' => env('DB_PASSWORD', env('DB_PASS', '')),
             'unix_socket' => env('DB_SOCKET', ''),
             'charset' => env('DB_CHARSET', 'utf8mb4'),
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
@@ -35,22 +45,17 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => $dbSslCaPath,
-                // Correction 3 : On lie dynamiquement la vérification au fichier .env
-                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => filter_var(env('DB_MYSQL_ATTR_SSL_VERIFY_SERVER_CERT', false), FILTER_VALIDATE_BOOLEAN),
-                PDO::ATTR_EMULATE_PREPARES => true,
-            ]) : [],
+            'options' => extension_loaded('pdo_mysql') ? $dbOptions : [],
         ],
 
         'mariadb' => [
             'driver' => 'mariadb',
-            'url' => env('DB_URL'),
+            'url' => env('DB_URL', env('DATABASE_URL')),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
-            'database' => env('DB_DATABASE', 'forge'),
-            'username' => env('DB_USERNAME', 'forge'),
-            'password' => env('DB_PASSWORD', ''),
+            'database' => env('DB_DATABASE', env('DB_NAME', 'forge')),
+            'username' => env('DB_USERNAME', env('DB_USER', 'forge')),
+            'password' => env('DB_PASSWORD', env('DB_PASS', '')),
             'unix_socket' => env('DB_SOCKET', ''),
             'charset' => env('DB_CHARSET', 'utf8mb4'),
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
@@ -58,11 +63,7 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => $dbSslCaPath,
-                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => filter_var(env('DB_MYSQL_ATTR_SSL_VERIFY_SERVER_CERT', false), FILTER_VALIDATE_BOOLEAN),
-                PDO::ATTR_EMULATE_PREPARES => true,
-            ]) : [],
+            'options' => extension_loaded('pdo_mysql') ? $dbOptions : [],
         ],
 
         'pgsql' => [

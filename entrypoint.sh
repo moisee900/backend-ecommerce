@@ -34,10 +34,14 @@ LOG_LEVEL=${LOG_LEVEL:-error}
 DB_CONNECTION=${DB_CONNECTION:-mysql}
 DB_HOST=${DB_HOST:-}
 DB_PORT=${DB_PORT:-3306}
-DB_DATABASE=${DB_DATABASE:-}
-DB_USERNAME=${DB_USERNAME:-}
-DB_PASSWORD=${DB_PASSWORD:-}
-DB_SSLMODE=${DB_SSLMODE:-verify-ca}
+DB_DATABASE=${DB_DATABASE:-${DB_NAME:-}}
+DB_USERNAME=${DB_USERNAME:-${DB_USER:-}}
+DB_PASSWORD=${DB_PASSWORD:-${DB_PASS:-}}
+DB_URL=${DB_URL:-}
+if [ -z "${DB_HOST:-}" ] && [ -z "${DB_DATABASE:-${DB_NAME:-}}" ]; then
+    DB_URL=${DATABASE_URL:-}
+fi
+DB_SSLMODE=${DB_SSLMODE:-${DB_SSL_MODE:-required}}
 DB_SSL_CA_PATH=${DB_SSL_CA_PATH:-${DB_MYSQL_ATTR_SSL_CA:-${MYSQL_ATTR_SSL_CA:-certs/isrgrootx1.pem}}}
 DB_MYSQL_ATTR_SSL_CA=${DB_MYSQL_ATTR_SSL_CA:-${MYSQL_ATTR_SSL_CA:-${DB_SSL_CA_PATH:-certs/isrgrootx1.pem}}}
 MYSQL_ATTR_SSL_CA=${MYSQL_ATTR_SSL_CA:-${DB_MYSQL_ATTR_SSL_CA:-${DB_SSL_CA_PATH:-certs/isrgrootx1.pem}}}
@@ -69,9 +73,15 @@ MAISHAPAY_API_URL=${MAISHAPAY_API_URL:-https://marchand.maishapay.online}
 MAISHAPAY_CHECKOUT_URL=${MAISHAPAY_CHECKOUT_URL:-https://marchand.maishapay.online/payment/vers1.0/merchant/checkout}
 
 FRONTEND_URL=${FRONTEND_URL:-http://localhost:3000}
+CORS_ORIGIN=${CORS_ORIGIN:-${FRONTEND_URL:-http://localhost:3000}}
 EOF
 
 echo "✓ Fichier .env créé"
+
+if [[ "${DB_HOST:-}" == *.aivencloud.com && "${DB_MYSQL_ATTR_SSL_VERIFY_SERVER_CERT:-true}" == "true" && -z "${DB_SSL_CA_PEM:-}" ]]; then
+    echo "❌ Le certificat CA du projet Aiven manque. Définissez le secret Render DB_SSL_CA_PEM avec le contenu du certificat téléchargé depuis Aiven."
+    exit 1
+fi
 
 # ============================================
 # 2. AFFICHER L'ÉTAT DE LA CONFIGURATION
@@ -117,6 +127,9 @@ if [ -n "$DB_HOST" ] && [ -n "$DB_DATABASE" ] && [ -n "$DB_USERNAME" ]; then
     
     if php artisan migrate --force --no-interaction 2>&1; then
         echo "✓ Migrations exécutées avec succès"
+        echo "📦 Chargement du catalogue de démonstration..."
+        php artisan db:seed --class=BaseDataSeeder --force --no-interaction 2>&1 || echo "⚠️ Catégories et marques non chargées"
+        php artisan db:seed --class=CatalogueProductsSeeder --force --no-interaction 2>&1 || echo "⚠️ Catalogue non chargé"
     else
         echo "⚠️ Erreur lors des migrations - l'application continuera quand même"
     fi

@@ -5,14 +5,10 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Models\Categorie;
 use App\Models\Marque;
-use App\Models\Produit;
-use App\Models\ImageProduit;
 use App\Models\CodePromo;
 use App\Models\ParametreSite;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -36,6 +32,9 @@ class DatabaseSeeder extends Seeder
             'role' => 'client',
             'statut' => 'actif',
         ]);
+
+        // Charger toutes les catégories et marques avant de remplir le catalogue.
+        $this->call(BaseDataSeeder::class);
 
         $this->command->info('✅ Utilisateurs créés');
 
@@ -69,78 +68,12 @@ class DatabaseSeeder extends Seeder
 
         $this->command->info('✅ Marques créées');
 
-        // 4. Créer les produits
-        $produits = [
-            [
-                'nom' => 'iPhone 15 Pro Max',
-                'description' => 'Le dernier iPhone avec puce A17 Pro',
-                'prix' => 1299.99,
-                'prix_remise' => 1199.99,
-                'quantite_stock' => 50,
-                'categorie_id' => 1,
-                'marque_id' => 1,
-            ],
-            [
-                'nom' => 'Samsung Galaxy S24 Ultra',
-                'description' => 'Smartphone Android premium',
-                'prix' => 1399.99,
-                'prix_remise' => 1299.99,
-                'quantite_stock' => 40,
-                'categorie_id' => 1,
-                'marque_id' => 2,
-            ],
-            [
-                'nom' => 'MacBook Pro 14',
-                'description' => 'Ordinateur portable professionnel',
-                'prix' => 1999.99,
-                'prix_remise' => null,
-                'quantite_stock' => 25,
-                'categorie_id' => 2,
-                'marque_id' => 1,
-            ],
-            [
-                'nom' => 'AirPods Pro 2',
-                'description' => 'Écouteurs sans fil avec réduction de bruit',
-                'prix' => 279.99,
-                'prix_remise' => 249.99,
-                'quantite_stock' => 100,
-                'categorie_id' => 3,
-                'marque_id' => 1,
-            ],
-            [
-                'nom' => 'Sony WH-1000XM5',
-                'description' => 'Casque audio premium',
-                'prix' => 399.99,
-                'prix_remise' => null,
-                'quantite_stock' => 30,
-                'categorie_id' => 3,
-                'marque_id' => 3,
-            ],
-        ];
-
-        $imagesCatalogue = [
-            'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=900&q=85',
-            'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=900&q=85',
-            'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=85',
-            'https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?auto=format&fit=crop&w=900&q=85',
-            'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85',
-        ];
-
-        foreach ($produits as $index => $prod) {
-            $slug = Str::slug($prod['nom']) . '-' . uniqid();
-            $produit = Produit::create(array_merge($prod, ['slug' => $slug]));
-
-            ImageProduit::create([
-                'produit_id' => $produit->id,
-                    'url_image' => $imagesCatalogue[$index] ?? $imagesCatalogue[0],
-                'est_principale' => true,
-                'ordre' => 0,
-            ]);
-        }
-
-        $this->command->info('✅ Produits créés');
+        // Le catalogue complet est chargé par CatalogueProductsSeeder.
 
         // 5. Créer les codes promo
+        // Ajouter 50 produits variés, chacun avec une image et un prix de 10 à 500 FC.
+        $this->call(CatalogueProductsSeeder::class);
+
         CodePromo::create([
             'code' => 'SHOPPRO10',
             'description' => '10% de réduction',

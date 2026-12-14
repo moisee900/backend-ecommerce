@@ -202,13 +202,25 @@ class ProductController extends Controller
     {
         try {
             $produit = Produit::findOrFail($id);
+            $images = $produit->images;
 
-            foreach ($produit->images as $image) {
-                ImageUploadService::delete($image->chemin_fichier);
-                $image->delete();
+            // Les commandes conservent une référence au produit acheté. Dans ce cas,
+            // on le retire du catalogue public sans effacer l'historique commercial.
+            if (DB::table('articles_commande')->where('produit_id', $produit->id)->exists()) {
+                $produit->update(['statut' => 'inactif']);
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Ce produit est lié à une commande : il a été désactivé et son historique a été conservé.',
+                    'archived' => true,
+                ]);
             }
 
-            $produit->delete();
+            DB::transaction(fn () => $produit->delete());
+
+            foreach ($images as $image) {
+                ImageUploadService::delete($image->chemin_fichier);
+            }
 
             return response()->json([
                 'success' => true,

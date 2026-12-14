@@ -76,7 +76,7 @@ RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 775 storage bootstrap/cache
 
 # Copier le script d'entrée
-COPY entrypoint.sh /entrypoint.sh
+COPY entrypoint-aiven.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
 # Exposer le port 80

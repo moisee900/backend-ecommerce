@@ -19,7 +19,8 @@ class ProductController extends Controller
                 $query->where('nom', 'like', '%' . $request->search . '%');
             }
 
-            $produits = $query->latest()->paginate(12);
+            $perPage = min(max((int) $request->query('per_page', 12), 1), 100);
+            $produits = $query->latest()->paginate($perPage);
             $items = $produits->getCollection()->map(function ($p) {
                 return [
                     'id' => (int) $p->id,

@@ -32,16 +32,28 @@ services:
         sync: false
       - key: DB_DATABASE
         sync: false
+      - key: DB_NAME
+        sync: false
       - key: DB_USERNAME
+        sync: false
+      - key: DB_USER
         sync: false
       - key: DB_PASSWORD
         sync: false
+      - key: DB_PASS
+        sync: false
+      - key: DATABASE_URL
+        sync: false
       - key: DB_SSLMODE
-        value: verify-ca
+        value: required
+      - key: DB_SSL_MODE
+        value: required
       - key: DB_MYSQL_ATTR_SSL_CA
-        value: certs/isrgrootx1.pem
+        value: /var/www/html/storage/app/tidb-ca.pem
       - key: DB_MYSQL_ATTR_SSL_VERIFY_SERVER_CERT
         value: "true"
+      - key: DB_SSL_CA_PEM
+        sync: false
       - key: CACHE_DRIVER
         value: file
       - key: SESSION_DRIVER
@@ -103,4 +115,6 @@ services:
       - key: MAISHAPAY_CHECKOUT_URL
         value: https://marchand.maishapay.online/payment/vers1.0/merchant/checkout
       - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ORIGIN
         sync: false
